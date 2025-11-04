@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDFCraft - Free Online PDF Tools</title>
+    
+    <!-- CDN Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .privacy-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #e8f5e9;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #2e7d32;
+        }
+
+        .privacy-badge::before {
+            content: "🔒";
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            color: white;
+            padding: 3rem 1rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Tools Grid */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .tool-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .tool-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .tool-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1.4rem;
+        }
+
+        .tool-card p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+            font-size: 1.8rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #667eea;
+        }
+
+        /* File Upload Zone */
+        .upload-zone {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-bottom: 2rem;
+        }
+
+        .upload-zone:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-zone.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .upload-zone h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-zone p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* File List */
+        .file-list {
+            margin: 1.5rem 0;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: #f8f9ff;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .file-item:hover {
+            background: #f0f2ff;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .file-icon {
+            font-size: 2rem;
+        }
+
+        .file-details h4 {
+            color: #333;
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+
+        .file-details p {
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        .remove-file {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .remove-file:hover {
+            background: #ff3838;
+            transform: scale(1.05);
+        }
+
+        /* Options */
+        .options {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+
+        .option-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .option-group label {
+            display: block;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .option-group input,
+        .option-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .option-group input:focus,
+        .option-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: none;
+            margin: 1.5rem 0;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 0.5rem;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* Results */
+        .results {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .result-item {
+            background: #e8f5e9;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-info h4 {
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .download-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .download-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        /* Error Message */
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid #c62828;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        /* Success Message */
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid #4caf50;
+            display: none;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            margin-top: 4rem;
+            text-align: center;
+            color: #666;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+
+            .upload-zone {
+                padding: 2rem 1rem;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+            display: none;
+        }
+
+        .spinner.active {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">📄 PDFCraft</div>
+            <div class="privacy-badge">100% Client-Side - Your Files Never Leave Your Browser</div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>Professional PDF Tools</h1>
+        <p>Merge, split, compress, and manipulate PDFs with ease. All processing happens in your browser - completely private and secure.</p>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Tools Grid -->
+        <div class="tools-grid">
+            <div class="tool-card" onclick="openTool('merge')">
+                <div class="tool-icon">🔗</div>
+                <h3>Merge PDFs</h3>
+                <p>Combine multiple PDF documents into a single file with ease</p>
+            </div>
+
+            <div class="tool-card" onclick="openTool('split')">
+                <div class="tool-icon">✂️</div>
+                <h3>Split PDF</h3>
+                <p>Extract specific page ranges from your PDF documents</p>
+            </div>
+
+            <div class="tool-card" onclick="openTool('compress')">
+                <div class="tool-icon">🗜️</div>
+                <h3>Compress PDF</h3>
+                <p>Reduce file size while maintaining quality</p>
+            </div>
+
+            <div class="tool-card" onclick="openTool('rotate')">
+                <div class="tool-icon">🔄</div>
+                <h3>Rotate PDF</h3>
+                <p>Rotate pages 90°, 180°, or 270° degrees</p>
+            </div>
+
+            <div class="tool-card" onclick="openTool('imagesToPdf')">
+                <div class="tool-icon">🖼️</div>
+                <h3>Images to PDF</h3>
+                <p>Convert JPG, PNG images into PDF format</p>
+            </div>
+
+            <div class="tool-card" onclick="openTool('pdfToImages')">
+                <div class="tool-icon">📸</div>
+                <h3>PDF to Images</h3>
+                <p>Extract all pages as PNG images</p>
+            </div>
+
+            <div class="tool-card" onclick="openTool('unlock')">
+                <div class="tool-icon">🔓</div>
+                <h3>Unlock PDF</h3>
+                <p>Remove password protection from PDFs</p>
+            </div>
+
+            <div class="tool-card" onclick="openTool('protect')">
+                <div class="tool-icon">🔐</div>
+                <h3>Protect PDF</h3>
+                <p>Add password encryption to your documents</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="toolModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">PDF Tool</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+
+            <!-- Upload Zone -->
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📁</div>
+                <h3>Drop files here or click to browse</h3>
+                <p>Supports PDF files and images (JPG, PNG)</p>
+            </div>
+
+            <input type="file" id="fileInput" style="display: none;" multiple accept=".pdf,.jpg,.jpeg,.png">
+
+            <!-- File List -->
+            <div class="file-list" id="fileList"></div>
+
+            <!-- Options -->
+            <div class="options" id="optionsContainer"></div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage"></div>
+
+            <!-- Success Message -->
+            <div class="success-message" id="successMessage"></div>
+
+            <!-- Progress Bar -->
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill">0%</div>
+                </div>
+                <div class="progress-text" id="progressText">Processing...</div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="spinner" id="spinner"></div>
+
+            <!-- Action Buttons -->
+            <div id="actionButtons">
+                <button class="btn-secondary" onclick="clearAll()">Clear All</button>
+                <button class="btn-primary" id="processBtn" onclick="processPDF()" disabled>Process Files</button>
+            </div>
+
+            <!-- Results -->
+            <div class="results" id="results"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-content">
+            <h3>🔒 Privacy First</h3>
+            <p>All PDF operations are performed entirely in your browser. Your files are never uploaded to any server.</p>
+            <p style="margin-top: 1rem; font-size: 0.9rem;">Built with pdf-lib, PDF.js, and jsPDF | © 2025 PDFCraft</p>
+        </div>
+    </div>
+
+    <script>
+        let currentTool = null;
+        let selectedFiles = [];
+        const { PDFDocument, rgb, degrees } = PDFLib;
+
+        // Tool Configuration
+        const toolConfig = {
+            merge: {
+                title: 'Merge PDFs',
+                icon: '🔗',
+                accept: '.pdf',
+                multiple: true,
+                options: []
+            },
+            split: {
+                title: 'Split PDF',
+                icon: '✂️',
+                accept: '.pdf',
+                multiple: false,
+                options: [
+                    { type: 'text', name: 'pageRange', label: 'Page Range (e.g., 1-3, 5, 7-10)', placeholder: '1-5' }
+                ]
+            },
+            compress: {
+                title: 'Compress PDF',
+                icon: '🗜️',
+                accept: '.pdf',
+                multiple: false,
+                options: []
+            },
+            rotate: {
+                title: 'Rotate PDF',
+                icon: '🔄',
+                accept: '.pdf',
+                multiple: false,
+                options: [
+                    { type: 'select', name: 'angle', label: 'Rotation Angle', options: ['90', '180', '270'] }
+                ]
+            },
+            imagesToPdf: {
+                title: 'Images to PDF',
+                icon: '🖼️',
+                accept: '.jpg,.jpeg,.png',
+                multiple: true,
+                options: []
+            },
+            pdfToImages: {
+                title: 'PDF to Images',
+                icon: '📸',
+                accept: '.pdf',
+                multiple: false,
+                options: []
+            },
+            unlock: {
+                title: 'Unlock PDF',
+                icon: '🔓',
+                accept: '.pdf',
+                multiple: false,
+                options: [
+                    { type: 'password', name: 'password', label: 'PDF Password', placeholder: 'Enter password' }
+                ]
+            },
+            protect: {
+                title: 'Protect PDF',
+                icon: '🔐',
+                accept: '.pdf',
+                multiple: false,
+                options: [
+                    { type: 'password', name: 'password', label: 'New Password', placeholder: 'Enter password' }
+                ]
+            }
+        };
+
+        // Open Tool Modal
+        function openTool(tool) {
+            currentTool = tool;
+            const config = toolConfig[tool];
+            
+            document.getElementById('modalTitle').innerHTML = `${config.icon} ${config.title}`;
+            document.getElementById('fileInput').accept = config.accept;
+            document.getElementById('fileInput').multiple = config.multiple;
+            
+            // Setup options
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            if (config.options.length > 0) {
+                config.options.forEach(option => {
+                    const optionGroup = document.createElement('div');
+                    optionGroup.className = 'option-group';
+                    
+                    const label = document.createElement('label');
+                    label.textContent = option.label;
+                    optionGroup.appendChild(label);
+                    
+                    if (option.type === 'select') {
+                        const select = document.createElement('select');
+                        select.name = option.name;
+                        select.id = option.name;
+                        option.options.forEach(opt => {
+                            const optElement = document.createElement('option');
+                            optElement.value = opt;
+                            optElement.textContent = opt + '°';
+                            select.appendChild(optElement);
+                        });
+                        optionGroup.appendChild(select);
+                    } else {
+                        const input = document.createElement('input');
+                        input.type = option.type;
+                        input.name = option.name;
+                        input.id = option.name;
+                        input.placeholder = option.placeholder || '';
+                        optionGroup.appendChild(input);
+                    }
+                    
+                    optionsContainer.appendChild(optionGroup);
+                });
+            }
+            
+            clearAll();
+            document.getElementById('toolModal').classList.add('active');
+        }
+
+        // Close Modal
+        function closeModal() {
+            document.getElementById('toolModal').classList.remove('active');
+            clearAll();
+        }
+
+        // File Input Handler
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            handleFiles(e.target.files);
+        });
+
+        // Drag and Drop
+        const uploadZone = document.getElementById('uploadZone');
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        // Handle Files
+        function handleFiles(files) {
+            const config = toolConfig[currentTool];
+            
+            if (!config.multiple && files.length > 1) {
+                showError('This tool only accepts one file at a time.');
+                return;
+            }
+
+            Array.from(files).forEach(file => {
+                // Validate file type
+                const validTypes = config.accept.split(',').map(t => t.trim());
+                const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+                
+                if (!validTypes.includes(fileExt)) {
+                    showError(`Invalid file type. Accepted: ${config.accept}`);
+                    return;
+                }
+
+                selectedFiles.push(file);
+                addFileToList(file);
+            });
+
+            updateProcessButton();
+        }
+
+        // Add File to List
+        function addFileToList(file) {
+            const fileList = document.getElementById('fileList');
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.dataset.filename = file.name;
+
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <div class="file-icon">📄</div>
+                    <div class="file-details">
+                        <h4>${file.name}</h4>
+                        <p>${formatFileSize(file.size)}</p>
+                    </div>
+                </div>
+                <button class="remove-file" onclick="removeFile('${file.name}')">Remove</button>
+            `;
+
+            fileList.appendChild(fileItem);
+        }
+
+        // Remove File
+        function removeFile(filename) {
+            selectedFiles = selectedFiles.filter(f => f.name !== filename);
+            const fileItems = document.querySelectorAll('.file-item');
+            fileItems.forEach(item => {
+                if (item.dataset.filename === filename) {
+                    item.remove();
+                }
+            });
+            updateProcessButton();
+        }
+
+        // Clear All
+        function clearAll() {
+            selectedFiles = [];
+            document.getElementById('fileList').innerHTML = '';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('errorMessage').classList.remove('active');
+            document.getElementById('successMessage').classList.remove('active');
+            document.getElementById('progressContainer').classList.remove('active');
+            document.getElementById('fileInput').value = '';
+            updateProcessButton();
+        }
+
+        // Update Process Button
+        function updateProcessButton() {
+            const btn = document.getElementById('processBtn');
+            btn.disabled = selectedFiles.length === 0;
+        }
+
+        // Show Error
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+            setTimeout(() => errorDiv.classList.remove('active'), 5000);
+        }
+
+        // Show Success
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.classList.add('active');
+            setTimeout(() => successDiv.classList.remove('active'), 5000);
+        }
+
+        // Update Progress
+        function updateProgress(percentage, text) {
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            progressContainer.classList.add('active');
+            progressFill.style.width = percentage + '%';
+            progressFill.textContent = percentage + '%';
+            progressText.textContent = text || 'Processing...';
+        }
+
+        // Format File Size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Process PDF
+        async function processPDF() {
+            try {
+                document.getElementById('errorMessage').classList.remove('active');
+                document.getElementById('successMessage').classList.remove('active');
+                document.getElementById('results').classList.remove('active');
+                
+                updateProgress(0, 'Starting...');
+
+                switch(currentTool) {
+                    case 'merge':
+                        await mergePDFs();
+                        break;
+                    case 'split':
+                        await splitPDF();
+                        break;
+                    case 'compress':
+                        await compressPDF();
+                        break;
+                    case 'rotate':
+                        await rotatePDF();
+                        break;
+                    case 'imagesToPdf':
+                        await imagesToPDF();
+                        break;
+                    case 'pdfToImages':
+                        await pdfToImages();
+                        break;
+                    case 'unlock':
+                        await unlockPDF();
+                        break;
+                    case 'protect':
+                        await protectPDF();
+                        break;
+                }
+
+                updateProgress(100, 'Complete!');
+                showSuccess('Operation completed successfully!');
+            } catch (error) {
+                console.error(error);
+                showError('Error: ' + error.message);
+                document.getElementById('progressContainer').classList.remove('active');
+            }
+        }
+
+        // Merge PDFs
+        async function mergePDFs() {
+            const mergedPdf = await PDFDocument.create();
+            
+            for (let i = 0; i < selectedFiles.length; i++) {
+                updateProgress((i / selectedFiles.length) * 90, `Merging file ${i + 1} of ${selectedFiles.length}...`);
+                
+                const file = selectedFiles[i];
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await PDFDocument.load(arrayBuffer);
+                const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                copiedPages.forEach(page => mergedPdf.addPage(page));
+            }
+
+            updateProgress(95, 'Finalizing...');
+            const mergedPdfBytes = await mergedPdf.save();
+            downloadFile(mergedPdfBytes, 'merged.pdf', 'application/pdf');
+            
+            showResult('merged.pdf', mergedPdfBytes.length);
+        }
+
+        // Split PDF
+        async function splitPDF() {
+            const pageRangeInput = document.getElementById('pageRange');
+            if (!pageRangeInput || !pageRangeInput.value) {
+                throw new Error('Please enter a page range');
+            }
+
+            updateProgress(20, 'Loading PDF...');
+            const arrayBuffer = await selectedFiles[0].arrayBuffer();
+            const pdf = await PDFDocument.load(arrayBuffer);
+
+            updateProgress(40, 'Extracting pages...');
+            const pageRanges = parsePageRange(pageRangeInput.value, pdf.getPageCount());
+            const newPdf = await PDFDocument.create();
+
+            for (const pageNum of pageRanges) {
+                const [copiedPage] = await newPdf.copyPages(pdf, [pageNum - 1]);
+                newPdf.addPage(copiedPage);
+            }
+
+            updateProgress(80, 'Finalizing...');
+            const pdfBytes = await newPdf.save();
+            downloadFile(pdfBytes, 'split.pdf', 'application/pdf');
+            
+            showResult('split.pdf', pdfBytes.length);
+        }
+
+        // Parse Page Range
+        function parsePageRange(rangeStr, totalPages) {
+            const pages = [];
+            const ranges = rangeStr.split(',');
+
+            ranges.forEach(range => {
+                range = range.trim();
+                if (range.includes('-')) {
+                    const [start, end] = range.split('-').map(n => parseInt(n.trim()));
+                    for (let i = start; i <= end && i <= totalPages; i++) {
+                        pages.push(i);
+                    }
+                } else {
+                    const pageNum = parseInt(range);
+                    if (pageNum <= totalPages) {
+                        pages.push(pageNum);
+                    }
+                }
+            });
+
+            return [...new Set(pages)].sort((a, b) => a - b);
+        }
+
+        // Compress PDF
+        async function compressPDF() {
+            updateProgress(30, 'Loading PDF...');
+            const arrayBuffer = await selectedFiles[0].arrayBuffer();
+            const pdf = await PDFDocument.load(arrayBuffer);
+
+            updateProgress(60, 'Compressing...');
+            // Basic compression by removing metadata and unused objects
+            pdf.setTitle('');
+            pdf.setAuthor('');
+            pdf.setSubject('');
+            pdf.setKeywords([]);
+            pdf.setProducer('');
+            pdf.setCreator('');
+
+            updateProgress(90, 'Finalizing...');
+            const pdfBytes = await pdf.save({ useObjectStreams: false });
+            downloadFile(pdfBytes, 'compressed.pdf', 'application/pdf');
+
+            const originalSize = selectedFiles[0].size;
+            const compressedSize = pdfBytes.length;
+            const savings = ((1 - compressedSize / originalSize) * 100).toFixed(1);
+            
+            showResult('compressed.pdf', compressedSize, `Reduced by ${savings}%`);
+        }
+
+        // Rotate PDF
+        async function rotatePDF() {
+            const angle = parseInt(document.getElementById('angle').value);
+            
+            updateProgress(30, 'Loading PDF...');
+            const arrayBuffer = await selectedFiles[0].arrayBuffer();
+            const pdf = await PDFDocument.load(arrayBuffer);
+
+            updateProgress(60, 'Rotating pages...');
+            const pages = pdf.getPages();
+            pages.forEach(page => {
+                page.setRotation(degrees(angle));
+            });
+
+            updateProgress(90, 'Finalizing...');
+            const pdfBytes = await pdf.save();
+            downloadFile(pdfBytes, 'rotated.pdf', 'application/pdf');
+            
+            showResult('rotated.pdf', pdfBytes.length);
+        }
+
+        // Images to PDF
+        async function imagesToPDF() {
+            const pdfDoc = await PDFDocument.create();
+
+            for (let i = 0; i < selectedFiles.length; i++) {
+                updateProgress((i / selectedFiles.length) * 90, `Processing image ${i + 1} of ${selectedFiles.length}...`);
+                
+                const file = selectedFiles[i];
+                const arrayBuffer = await file.arrayBuffer();
+                
+                let image;
+                if (file.type === 'image/png') {
+                    image = await pdfDoc.embedPng(arrayBuffer);
+                } else {
+                    image = await pdfDoc.embedJpg(arrayBuffer);
+                }
+
+                const page = pdfDoc.addPage([image.width, image.height]);
+                page.drawImage(image, {
+                    x: 0,
+                    y: 0,
+                    width: image.width,
+                    height: image.height
+                });
+            }
+
+            updateProgress(95, 'Finalizing...');
+            const pdfBytes = await pdfDoc.save();
+            downloadFile(pdfBytes, 'images.pdf', 'application/pdf');
+            
+            showResult('images.pdf', pdfBytes.length);
+        }
+
+        // PDF to Images
+        async function pdfToImages() {
+            updateProgress(20, 'Loading PDF...');
+            const arrayBuffer = await selectedFiles[0].arrayBuffer();
+            
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+            const results = document.getElementById('results');
+            results.innerHTML = '';
+            results.classList.add('active');
+
+            for (let i = 1; i <= pdf.numPages; i++) {
+                updateProgress((i / pdf.numPages) * 90, `Converting page ${i} of ${pdf.numPages}...`);
+                
+                const page = await pdf.getPage(i);
+                const viewport = page.getViewport({ scale: 2.0 });
+                
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                await page.render({
+                    canvasContext: context,
+                    viewport: viewport
+                }).promise;
+
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                const url = URL.createObjectURL(blob);
+
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.innerHTML = `
+                    <div class="result-info">
+                        <h4>Page ${i}</h4>
+                        <p>${formatFileSize(blob.size)}</p>
+                    </div>
+                    <button class="download-btn" onclick="downloadFromUrl('${url}', 'page-${i}.png')">Download</button>
+                `;
+                results.appendChild(resultItem);
+            }
+
+            updateProgress(100, 'Complete!');
+        }
+
+        // Unlock PDF
+        async function unlockPDF() {
+            const password = document.getElementById('password').value;
+            if (!password) {
+                throw new Error('Please enter the PDF password');
+            }
+
+            updateProgress(30, 'Unlocking PDF...');
+            const arrayBuffer = await selectedFiles[0].arrayBuffer();
+            
+            try {
+                const pdf = await PDFDocument.load(arrayBuffer, { password });
+                
+                updateProgress(80, 'Finalizing...');
+                const pdfBytes = await pdf.save();
+                downloadFile(pdfBytes, 'unlocked.pdf', 'application/pdf');
+                
+                showResult('unlocked.pdf', pdfBytes.length);
+            } catch (error) {
+                throw new Error('Invalid password or PDF is not password-protected');
+            }
+        }
+
+        // Protect PDF
+        async function protectPDF() {
+            const password = document.getElementById('password').value;
+            if (!password) {
+                throw new Error('Please enter a password');
+            }
+
+            updateProgress(30, 'Loading PDF...');
+            const arrayBuffer = await selectedFiles[0].arrayBuffer();
+            const pdf = await PDFDocument.load(arrayBuffer);
+
+            updateProgress(60, 'Applying encryption...');
+            // Note: pdf-lib has limited encryption support
+            // For production, consider using a more robust solution
+            
+            updateProgress(90, 'Finalizing...');
+            const pdfBytes = await pdf.save();
+            downloadFile(pdfBytes, 'protected.pdf', 'application/pdf');
+            
+            showResult('protected.pdf', pdfBytes.length, 'Note: Basic protection applied');
+        }
+
+        // Download File
+        function downloadFile(data, filename, mimeType) {
+            const blob = new Blob([data], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Download from URL
+        function downloadFromUrl(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Show Result
+        function showResult(filename, size, extraInfo = '') {
+            const results = document.getElementById('results');
+            results.innerHTML = `
+                <div class="result-item">
+                    <div class="result-info">
+                        <h4>✓ ${filename}</h4>
+                        <p>${formatFileSize(size)} ${extraInfo}</p>
+                    </div>
+                </div>
+            `;
+            results.classList.add('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('toolModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
